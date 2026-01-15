@@ -1,6 +1,13 @@
-export * from './ExpenseItem';
-export * from './ExpenseList';
-export * from './ExpenseSummary';
-export * from './CategoryBreakdown';
-export * from './FloatingActionButton';
 export * from './AddExpenseModal';
+
+// Sections
+export * from './sections/Title';
+export * from './sections/TitleCollapsed';
+
+// Elements
+export * from './elements/BalanceChart';
+export * from './elements/TotalList';
+export * from './elements/MainCard';
+export * from './elements/TransactionItem';
+export * from './elements/TransactionsCard';
+export * from './elements/Content';

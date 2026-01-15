@@ -1,21 +1,21 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, Pressable, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert, Pressable, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MotiView } from 'moti';
 import Animated, {
   useSharedValue,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
 
 import { useExpenses } from '../hooks/useExpenses';
-import { ExpenseSummary } from '../components/ExpenseSummary';
-import { CategoryBreakdown } from '../components/CategoryBreakdown';
-import { ExpenseList } from '../components/ExpenseList';
-import { FloatingActionButton } from '../components/FloatingActionButton';
+import { Content } from '../components/elements/Content';
 import { AddExpenseModal } from '../components/AddExpenseModal';
 import type { Expense } from '../types/expense';
+
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 export const HomeScreen: React.FC = () => {
   const { groupedExpenses, summary, addExpense, deleteExpense, refreshExpenses } = useExpenses();
@@ -23,21 +23,33 @@ export const HomeScreen: React.FC = () => {
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Animation for Samsung One UI collapsible header
   const scrollY = useSharedValue(0);
 
-  const headerAnimatedStyle = useAnimatedStyle(() => {
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  // Large title animation - fades out and moves up as user scrolls
+  const largeTitleStyle = useAnimatedStyle(() => {
     const opacity = interpolate(scrollY.value, [0, 100], [1, 0], Extrapolation.CLAMP);
-    const translateY = interpolate(scrollY.value, [0, 100], [0, -20], Extrapolation.CLAMP);
+    const translateY = interpolate(scrollY.value, [0, 100], [0, -30], Extrapolation.CLAMP);
+    const scale = interpolate(scrollY.value, [0, 100], [1, 0.8], Extrapolation.CLAMP);
+
     return {
       opacity,
-      transform: [{ translateY }],
+      transform: [{ translateY }, { scale }],
     };
   });
 
-  const compactHeaderAnimatedStyle = useAnimatedStyle(() => {
-    const opacity = interpolate(scrollY.value, [50, 150], [0, 1], Extrapolation.CLAMP);
-    return { opacity };
+  // Compact title animation - fades in as user scrolls
+  const compactTitleStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(scrollY.value, [60, 120], [0, 1], Extrapolation.CLAMP);
+
+    return {
+      opacity,
+    };
   });
 
   const handleRefresh = useCallback(async () => {
@@ -47,8 +59,7 @@ export const HomeScreen: React.FC = () => {
   }, [refreshExpenses]);
 
   const handleExpensePress = useCallback((expense: Expense) => {
-    // TODO: Navigate to expense detail or edit
-    Alert.alert(expense.title, `Amount: $${expense.amount.toFixed(2)}`);
+    Alert.alert(expense.title, `Amount: Rs ${expense.amount.toLocaleString()}`);
   }, []);
 
   const handleExpenseLongPress = useCallback(
@@ -72,69 +83,78 @@ export const HomeScreen: React.FC = () => {
     [addExpense]
   );
 
-  // Get current month name
-  const currentMonth = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  });
-
-  const ListHeader = (
-    <View className="pb-4">
-      {/* Summary Card */}
-      <ExpenseSummary summary={summary} />
-
-      {/* Category Breakdown */}
-      <CategoryBreakdown summary={summary} />
-
-      {/* Recent Transactions Header */}
-      {groupedExpenses.length > 0 && (
-        <View className="mt-2 flex-row items-center justify-between px-4">
-          <Text className="text-lg font-bold text-gray-900">Recent Transactions</Text>
-          <Pressable>
-            <Text className="text-sm font-semibold text-blue-500">See All</Text>
-          </Pressable>
-        </View>
-      )}
-    </View>
-  );
-
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
-      {/* Samsung One UI Style Large Header - Top of screen, collapses on scroll */}
-      <Animated.View style={headerAnimatedStyle}>
+    <View className="bg-background flex-1">
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Compact Header - Shows when scrolling */}
+        <Animated.View
+          style={compactTitleStyle}
+          className="bg-background absolute left-0 right-0 top-0 z-20 flex-row items-center justify-between px-5 pb-3 pt-12">
+          <Text className="text-2xl font-semibold text-white">Costra</Text>
+          <Pressable
+            onPress={() => setIsAddModalVisible(true)}
+            className="bg-card h-9 w-9 items-center justify-center rounded-full active:opacity-70">
+            <Text className="text-xl text-white">+</Text>
+          </Pressable>
+        </Animated.View>
+
+        <AnimatedScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor="#1CCEB6"
+              progressBackgroundColor="#171719"
+            />
+          }>
+          <View className="min-h-screen w-full">
+            {/* Large Title Section - Samsung One UI Style */}
+            <Animated.View
+              style={largeTitleStyle}
+              className="flex h-[35%] w-full items-center justify-center">
+              <MotiView
+                from={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'timing', duration: 250 }}>
+                <Text className="text-4xl font-bold text-white">Costra</Text>
+              </MotiView>
+            </Animated.View>
+
+            {/* Content Section */}
+            <Content
+              summary={summary}
+              groupedExpenses={groupedExpenses}
+              onExpensePress={handleExpensePress}
+              onExpenseLongPress={handleExpenseLongPress}
+            />
+          </View>
+        </AnimatedScrollView>
+
+        {/* Floating Add Button - Bottom Right for One-Handed Use */}
         <MotiView
-          from={{ opacity: 0, translateY: -20 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'timing', duration: 400 }}
-          className="px-6 pb-4 pt-4">
-          {/* Large Title at Top - Samsung One UI Style */}
-          <Text className="text-3xl font-bold text-gray-900">Expenses</Text>
-          <Text className="mt-1 text-base text-gray-500">{currentMonth}</Text>
+          from={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: 'timing', duration: 200, delay: 150 }}
+          className="absolute bottom-8 right-6">
+          <Pressable
+            onPress={() => setIsAddModalVisible(true)}
+            className="bg-income h-14 w-14 items-center justify-center rounded-full active:opacity-80"
+            style={{
+              shadowColor: '#1CCEB6',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 8,
+            }}>
+            <Text className="text-2xl font-light text-white">+</Text>
+          </Pressable>
         </MotiView>
-      </Animated.View>
-
-      {/* Compact Header - Shows when scrolling (Samsung One UI behavior) */}
-      <Animated.View
-        style={[compactHeaderAnimatedStyle]}
-        className="absolute left-0 right-0 top-12 z-10 bg-gray-50 px-6 py-3">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xl font-bold text-gray-900">Expenses</Text>
-          <Text className="text-sm text-gray-500">{currentMonth}</Text>
-        </View>
-      </Animated.View>
-
-      {/* Main Content */}
-      <ExpenseList
-        groupedExpenses={groupedExpenses}
-        onExpensePress={handleExpensePress}
-        onExpenseLongPress={handleExpenseLongPress}
-        onRefresh={handleRefresh}
-        isRefreshing={isRefreshing}
-        ListHeaderComponent={ListHeader}
-      />
-
-      {/* Floating Action Button - Bottom Right (One-Handed Use) */}
-      <FloatingActionButton onPress={() => setIsAddModalVisible(true)} />
+      </SafeAreaView>
 
       {/* Add Expense Modal */}
       <AddExpenseModal
@@ -142,6 +162,6 @@ export const HomeScreen: React.FC = () => {
         onClose={() => setIsAddModalVisible(false)}
         onAdd={handleAddExpense}
       />
-    </SafeAreaView>
+    </View>
   );
 };

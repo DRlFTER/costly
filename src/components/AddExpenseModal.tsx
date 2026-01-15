@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { MotiView } from 'moti';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { CATEGORY_INFO, type ExpenseCategory, type Expense } from '../types/expense';
 
@@ -22,7 +22,7 @@ interface AddExpenseModalProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const QUICK_AMOUNTS = [5, 10, 20, 50, 100];
+const QUICK_AMOUNTS = [50, 100, 200, 500, 1000];
 
 export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClose, onAdd }) => {
   const [title, setTitle] = useState('');
@@ -74,50 +74,48 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
       onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1 bg-gray-50">
-        {/* Samsung One UI Style Header - At top but content scrollable */}
-        <View className="bg-white px-6 pb-4 pt-6">
-          <View className="flex-row items-center justify-between">
-            <Pressable onPress={onClose} className="py-2 pr-4">
-              <Text className="text-base font-medium text-gray-500">Cancel</Text>
-            </Pressable>
-            <Text className="text-lg font-bold text-gray-900">Add Expense</Text>
-            <View className="w-16" />
-          </View>
+        className="bg-background flex-1">
+        {/* Header */}
+        <View className="bg-card flex-row items-center justify-between px-5 pb-4 pt-6">
+          <Pressable onPress={onClose} className="py-2 pr-4 active:opacity-70">
+            <Text className="text-muted text-base font-medium">Cancel</Text>
+          </Pressable>
+          <Text className="text-lg font-bold text-white">Add Expense</Text>
+          <View className="w-16" />
         </View>
 
         <ScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled">
-          {/* Amount Input - Large and Centered (One UI Style) */}
+          {/* Amount Input */}
           <MotiView
-            from={{ opacity: 0, translateY: 20 }}
+            from={{ opacity: 0, translateY: 15 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 300 }}
-            className="items-center bg-white px-6 pb-8 pt-4">
-            <Text className="mb-2 text-sm font-medium text-gray-500">Amount</Text>
+            transition={{ type: 'timing', duration: 200 }}
+            className="bg-card items-center px-6 pb-8 pt-6">
+            <Text className="text-muted mb-3 text-base">Amount</Text>
             <View className="flex-row items-center">
-              <Text className="text-4xl font-light text-gray-400">$</Text>
+              <Text className="text-muted text-4xl font-light">Rs</Text>
               <TextInput
                 value={amount}
                 onChangeText={setAmount}
                 keyboardType="decimal-pad"
-                placeholder="0.00"
-                placeholderTextColor="#D1D5DB"
-                className="text-5xl font-bold text-gray-900"
-                style={{ minWidth: 120, textAlign: 'center' }}
+                placeholder="0"
+                placeholderTextColor="#9A999E"
+                className="ml-2 text-5xl font-bold text-white"
+                style={{ minWidth: 100, textAlign: 'center' }}
               />
             </View>
 
             {/* Quick Amount Buttons */}
-            <View className="mt-6 flex-row flex-wrap justify-center">
+            <View className="mt-6 flex-row flex-wrap justify-center gap-2">
               {QUICK_AMOUNTS.map((value) => (
                 <Pressable
                   key={value}
                   onPress={() => handleQuickAmount(value)}
-                  className="m-1 rounded-full bg-gray-100 px-5 py-2 active:bg-gray-200">
-                  <Text className="text-sm font-semibold text-gray-700">${value}</Text>
+                  className="bg-background rounded-full px-5 py-2 active:opacity-70">
+                  <Text className="text-sm font-medium text-white">Rs {value}</Text>
                 </Pressable>
               ))}
             </View>
@@ -125,30 +123,27 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
 
           {/* Title Input */}
           <MotiView
-            from={{ opacity: 0, translateY: 20 }}
+            from={{ opacity: 0, translateY: 15 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 300, delay: 100 }}
-            className="mx-4 mb-4 overflow-hidden rounded-2xl bg-white">
-            <View className="p-4">
-              <Text className="mb-2 text-sm font-medium text-gray-500">Description</Text>
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                placeholder="What did you spend on?"
-                placeholderTextColor="#9CA3AF"
-                className="text-base text-gray-900"
-                style={{ fontSize: 16 }}
-              />
-            </View>
+            transition={{ type: 'timing', duration: 200, delay: 50 }}
+            className="rounded-4xl bg-card mx-4 mt-5 p-5">
+            <Text className="text-muted mb-2 text-base">Description</Text>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              placeholder="What did you spend on?"
+              placeholderTextColor="#9A999E"
+              className="text-lg text-white"
+            />
           </MotiView>
 
-          {/* Category Selection - Samsung One UI Grid Style */}
+          {/* Category Selection */}
           <MotiView
-            from={{ opacity: 0, translateY: 20 }}
+            from={{ opacity: 0, translateY: 15 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 300, delay: 200 }}
-            className="mx-4 mb-4 overflow-hidden rounded-2xl bg-white p-4">
-            <Text className="mb-4 text-sm font-medium text-gray-500">Category</Text>
+            transition={{ type: 'timing', duration: 200, delay: 100 }}
+            className="rounded-4xl bg-card mx-4 mt-4 p-5">
+            <Text className="text-muted mb-4 text-base">Category</Text>
             <View className="flex-row flex-wrap">
               {categories.map(([key, info]) => (
                 <Pressable
@@ -157,16 +152,16 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
                   className="w-1/4 items-center p-2">
                   <MotiView
                     animate={{
-                      scale: category === key ? 1.1 : 1,
-                      backgroundColor: category === key ? `${info.color}30` : '#F3F4F6',
+                      scale: category === key ? 1.05 : 1,
+                      backgroundColor: category === key ? `${info.color}40` : '#000000',
                     }}
-                    transition={{ type: 'spring', damping: 15 }}
-                    className="mb-2 h-14 w-14 items-center justify-center rounded-2xl">
-                    <Text className="text-2xl">{info.icon}</Text>
+                    transition={{ type: 'timing', duration: 150 }}
+                    className="mb-2 h-12 w-12 items-center justify-center rounded-2xl">
+                    <Text className="text-xl">{info.icon}</Text>
                   </MotiView>
                   <Text
                     className={`text-center text-xs ${
-                      category === key ? 'font-semibold text-gray-900' : 'text-gray-600'
+                      category === key ? 'font-semibold text-white' : 'text-muted'
                     }`}
                     numberOfLines={1}>
                     {info.label.split(' ')[0]}
@@ -178,52 +173,48 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClo
 
           {/* Note Input */}
           <MotiView
-            from={{ opacity: 0, translateY: 20 }}
+            from={{ opacity: 0, translateY: 15 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 300, delay: 300 }}
-            className="mx-4 mb-6 overflow-hidden rounded-2xl bg-white">
-            <View className="p-4">
-              <Text className="mb-2 text-sm font-medium text-gray-500">Note (optional)</Text>
-              <TextInput
-                value={note}
-                onChangeText={setNote}
-                placeholder="Add a note..."
-                placeholderTextColor="#9CA3AF"
-                multiline
-                numberOfLines={3}
-                className="text-base text-gray-900"
-                style={{ fontSize: 16, minHeight: 60, textAlignVertical: 'top' }}
-              />
-            </View>
+            transition={{ type: 'timing', duration: 200, delay: 150 }}
+            className="rounded-4xl bg-card mx-4 mb-6 mt-4 p-5">
+            <Text className="text-muted mb-2 text-base">Note (optional)</Text>
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              placeholder="Add a note..."
+              placeholderTextColor="#9A999E"
+              multiline
+              numberOfLines={3}
+              className="text-lg text-white"
+              style={{ minHeight: 60, textAlignVertical: 'top' }}
+            />
           </MotiView>
         </ScrollView>
 
-        {/* Bottom Action Button - Samsung One UI Style (Within Thumb Reach) */}
+        {/* Bottom Action Button */}
         <MotiView
-          from={{ opacity: 0, translateY: 50 }}
+          from={{ opacity: 0, translateY: 20 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'spring', damping: 15, delay: 400 }}
-          className="bg-white px-6 pb-10 pt-4"
-          style={{
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: -4 },
-            shadowOpacity: 0.05,
-            shadowRadius: 12,
-            elevation: 10,
-          }}>
+          transition={{ type: 'timing', duration: 200, delay: 200 }}
+          className="bg-card px-5 pb-10 pt-4">
           <AnimatedPressable
             onPress={handleSubmit}
             onPressIn={() => {
-              buttonScale.value = withSpring(0.95);
+              buttonScale.value = withTiming(0.97, { duration: 100 });
             }}
             onPressOut={() => {
-              buttonScale.value = withSpring(1);
+              buttonScale.value = withTiming(1, { duration: 100 });
             }}
             style={buttonAnimatedStyle}
             className={`items-center rounded-2xl py-4 ${
-              title.trim() && amount && parseFloat(amount) > 0 ? 'bg-blue-500' : 'bg-gray-300'
+              title.trim() && amount && parseFloat(amount) > 0 ? 'bg-income' : 'bg-background'
             }`}>
-            <Text className="text-lg font-bold text-white">Add Expense</Text>
+            <Text
+              className={`text-lg font-bold ${
+                title.trim() && amount && parseFloat(amount) > 0 ? 'text-white' : 'text-muted'
+              }`}>
+              Add Expense
+            </Text>
           </AnimatedPressable>
         </MotiView>
       </KeyboardAvoidingView>
