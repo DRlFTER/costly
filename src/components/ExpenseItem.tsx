@@ -50,16 +50,18 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
 
         {/* Title and Category */}
         <View className="flex-1">
-          <Text className="text-base font-semibold text-gray-900" numberOfLines={1}>
+          <Text className="font-sms-bold text-base text-gray-900" numberOfLines={1}>
             {expense.title}
           </Text>
-          <Text className="mt-0.5 text-sm text-gray-500">
+          <Text className="font-sms-regular mt-0.5 text-sm text-gray-500">
             {categoryInfo.label} • {formatTime(expense.date)}
           </Text>
         </View>
 
         {/* Amount */}
-        <Text className="text-base font-bold text-gray-900">-{formatCurrency(expense.amount)}</Text>
+        <Text className="font-sms-bold text-base text-gray-900">
+          -{formatCurrency(expense.amount)}
+        </Text>
       </Pressable>
     </MotiView>
   );

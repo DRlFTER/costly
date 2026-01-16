@@ -34,8 +34,8 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({
       from={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="flex-row items-center justify-between bg-gray-50 px-4 py-3">
-      <Text className="text-sm font-semibold text-gray-600">{section.title}</Text>
-      <Text className="text-sm font-medium text-gray-500">{formatCurrency(section.total)}</Text>
+      <Text className="font-sms-bold text-sm text-gray-600">{section.title}</Text>
+      <Text className="font-sms-medium text-sm text-gray-500">{formatCurrency(section.total)}</Text>
     </MotiView>
   );
 
@@ -57,7 +57,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({
       transition={{ type: 'timing', duration: 400 }}
       className="flex-1 items-center justify-center px-8 py-20">
       <Text className="mb-2 text-6xl">💸</Text>
-      <Text className="mb-2 text-center text-xl font-bold text-gray-900">No expenses yet</Text>
+      <Text className="font-sms-bold mb-2 text-center text-xl text-gray-900">No expenses yet</Text>
       <Text className="text-center text-base text-gray-500">
         Tap the + button below to add your first expense
       </Text>

@@ -23,9 +23,9 @@ export const MainCard: React.FC<MainCardProps> = ({ summary, income = 20000 }) =
       from={{ opacity: 0, translateY: 20 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{ type: 'timing', duration: 300 }}
-      className="bg-card w-full rounded-[30px] p-8">
-      <Text className="text-muted text-xl">Total Balance</Text>
-      <Text className="mt-2 text-3xl font-bold text-white">{formatCurrency(balance)}</Text>
+      className="mb-4 w-full rounded-[30px] bg-card p-6">
+      <Text className="font-sms-medium text-base text-muted">Total Balance</Text>
+      <Text className="font-sms-bold mt-1 text-4xl text-white">{formatCurrency(balance)}</Text>
 
       <BalanceChart income={income} expense={summary.thisMonth} />
       <TotalList income={income} expense={summary.thisMonth} />

@@ -69,12 +69,12 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({ summary })
               </View>
 
               {/* Category Name */}
-              <Text className="mb-1 text-sm font-medium text-gray-600" numberOfLines={1}>
+              <Text className="font-sms-medium mb-1 text-sm text-gray-600" numberOfLines={1}>
                 {category.label}
               </Text>
 
               {/* Amount */}
-              <Text className="mb-3 text-base font-bold text-gray-900">
+              <Text className="font-sms-bold mb-3 text-base text-gray-900">
                 {formatCurrency(category.amount)}
               </Text>
 

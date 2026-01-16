@@ -1,16 +1,6 @@
-import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  Modal,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
-import { MotiView } from 'moti';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import React, { useState } from 'react';
+import { View, Text, Modal, Pressable, TextInput, StyleSheet } from 'react-native';
+import Animated, { FadeIn, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 import { CATEGORY_INFO, type ExpenseCategory, type Expense } from '../types/expense';
 
@@ -20,204 +10,173 @@ interface AddExpenseModalProps {
   onAdd: (expense: Omit<Expense, 'id' | 'createdAt'>) => void;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-const QUICK_AMOUNTS = [50, 100, 200, 500, 1000];
+const EXPENSE_CATEGORIES = Object.keys(CATEGORY_INFO) as ExpenseCategory[];
 
 export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({ visible, onClose, onAdd }) => {
-  const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('other');
+  const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
+  const [category, setCategory] = useState<ExpenseCategory>('food');
+  const [type, setType] = useState<'expense' | 'income'>('expense'); // Simple type toggle
 
-  const buttonScale = useSharedValue(1);
+  const handleSubmit = () => {
+    if (!amount || !title) return;
 
-  const buttonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: buttonScale.value }],
-  }));
+    // In a real app, you'd handle income vs expense logic more robustly
+    // For now, if type is income, we use negative amount to signify "Income" if the app logic supports it (based on previous hacks).
 
-  const handleSubmit = useCallback(() => {
-    if (!title.trim() || !amount || parseFloat(amount) <= 0) {
-      return;
-    }
+    const numAmount = parseFloat(amount);
+    const finalAmount = type === 'income' ? -numAmount : numAmount;
+
+    // Note: The app logic in TransactionItem uses `expense.category === 'other' && expense.amount < 0` for income.
+    // So if INCOME, force category 'other' and negative amount.
+    const finalCategory = type === 'income' ? 'other' : category;
 
     onAdd({
-      title: title.trim(),
-      amount: parseFloat(amount),
-      category,
+      title,
+      amount: finalAmount,
+      category: finalCategory,
       date: new Date().toISOString(),
-      note: note.trim() || undefined,
+      note,
     });
 
-    // Reset form
-    setTitle('');
+    // Reset
     setAmount('');
-    setCategory('other');
+    setTitle('');
     setNote('');
     onClose();
-  }, [title, amount, category, note, onAdd, onClose]);
-
-  const handleQuickAmount = (value: number) => {
-    setAmount(value.toString());
   };
-
-  const categories = Object.entries(CATEGORY_INFO) as [
-    ExpenseCategory,
-    (typeof CATEGORY_INFO)[ExpenseCategory],
-  ][];
 
   return (
     <Modal
+      transparent
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="bg-background flex-1">
-        {/* Header */}
-        <View className="bg-card flex-row items-center justify-between px-5 pb-4 pt-6">
-          <Pressable onPress={onClose} className="py-2 pr-4 active:opacity-70">
-            <Text className="text-muted text-base font-medium">Cancel</Text>
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent>
+      {visible && (
+        <View style={StyleSheet.absoluteFill} className="justify-end">
+          {/* Backdrop */}
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
+            <Animated.View entering={FadeIn} className="flex-1 bg-black/60" />
           </Pressable>
-          <Text className="text-lg font-bold text-white">Add Expense</Text>
-          <View className="w-16" />
+
+          {/* Smart Bottom Sheet */}
+          <Animated.View
+            entering={SlideInDown.springify().damping(15)}
+            exiting={SlideOutDown}
+            className="w-full overflow-hidden rounded-t-[32px] bg-card"
+            style={{ maxHeight: '90%' }}>
+            {/* Drag Handle Area */}
+            <View className="items-center pb-6 pt-3">
+              <View className="h-1.5 w-12 rounded-full bg-gray-600" />
+            </View>
+
+            {/* Content */}
+            <View className="gap-6 px-6 pb-12">
+              {/* Header with Type Toggle */}
+              <View className="mb-2 flex-row items-center justify-between">
+                <Text className="font-sms-bold text-2xl text-white">New Transaction</Text>
+                <View className="flex-row rounded-full bg-gray-800 p-1">
+                  <Pressable
+                    onPress={() => setType('expense')}
+                    className={`rounded-full px-4 py-1.5 ${type === 'expense' ? 'bg-expense' : 'transparent'}`}>
+                    <Text
+                      className={`font-sms-medium ${type === 'expense' ? 'text-white' : 'text-gray-400'}`}>
+                      Expense
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setType('income')}
+                    className={`rounded-full px-4 py-1.5 ${type === 'income' ? 'bg-income' : 'transparent'}`}>
+                    <Text
+                      className={`font-sms-medium ${type === 'income' ? 'text-white' : 'text-gray-400'}`}>
+                      Income
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              {/* Amount Input */}
+              <View>
+                <Text className="font-sms-medium mb-2 ml-1 text-sm text-gray-400">AMOUNT</Text>
+                <View className="flex-row items-center rounded-2xl border border-gray-800 bg-black/30 px-4 py-3 focus:border-white">
+                  <Text className="mr-2 text-2xl text-white">Rs</Text>
+                  <TextInput
+                    value={amount}
+                    onChangeText={setAmount}
+                    placeholder="0.00"
+                    placeholderTextColor="#555"
+                    keyboardType="numeric"
+                    className="font-sms-bold flex-1 text-3xl text-white selection:bg-accent"
+                    autoFocus
+                  />
+                </View>
+              </View>
+
+              {/* Title Input */}
+              <View>
+                <Text className="font-sms-medium mb-2 ml-1 text-sm text-gray-400">TITLE</Text>
+                <TextInput
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder="What is this for?"
+                  placeholderTextColor="#555"
+                  className="rounded-2xl border border-gray-800 bg-black/30 px-4 py-3.5 text-lg text-white"
+                />
+              </View>
+
+              {/* Category Selector (Horizontal Scroll) */}
+              <View>
+                <Text className="font-sms-medium mb-2 ml-1 text-sm text-gray-400">CATEGORY</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {EXPENSE_CATEGORIES.map((cat) => {
+                    const isSelected = category === cat;
+                    return (
+                      <Pressable
+                        key={cat}
+                        onPress={() => setCategory(cat)}
+                        className={`flex-row items-center gap-2 rounded-xl border px-4 py-2 ${isSelected ? 'border-white bg-white' : 'border-gray-700 bg-transparent'}`}>
+                        <Text className="text-base">{CATEGORY_INFO[cat].icon}</Text>
+                        <Text
+                          className={`font-sms-medium ${isSelected ? 'text-black' : 'text-gray-300'}`}>
+                          {CATEGORY_INFO[cat].label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Note Input (Optional) */}
+              <View>
+                <Text className="font-sms-medium mb-2 ml-1 text-sm text-gray-400">NOTE</Text>
+                <TextInput
+                  value={note}
+                  onChangeText={setNote}
+                  placeholder="Add details..."
+                  placeholderTextColor="#555"
+                  className="rounded-2xl border border-gray-800 bg-black/30 px-4 py-3.5 text-base text-white"
+                />
+              </View>
+
+              {/* Action Buttons */}
+              <View className="mt-4 flex-row gap-3">
+                <Pressable
+                  onPress={onClose}
+                  className="flex-1 items-center rounded-2xl bg-gray-800 py-4">
+                  <Text className="font-sms-bold text-lg text-white">Cancel</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleSubmit}
+                  className="flex-1 items-center rounded-2xl bg-blue-600 py-4">
+                  <Text className="font-sms-bold text-lg text-white">Save</Text>
+                </Pressable>
+              </View>
+            </View>
+          </Animated.View>
         </View>
-
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
-          {/* Amount Input */}
-          <MotiView
-            from={{ opacity: 0, translateY: 15 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 200 }}
-            className="bg-card items-center px-6 pb-8 pt-6">
-            <Text className="text-muted mb-3 text-base">Amount</Text>
-            <View className="flex-row items-center">
-              <Text className="text-muted text-4xl font-light">Rs</Text>
-              <TextInput
-                value={amount}
-                onChangeText={setAmount}
-                keyboardType="decimal-pad"
-                placeholder="0"
-                placeholderTextColor="#9A999E"
-                className="ml-2 text-5xl font-bold text-white"
-                style={{ minWidth: 100, textAlign: 'center' }}
-              />
-            </View>
-
-            {/* Quick Amount Buttons */}
-            <View className="mt-6 flex-row flex-wrap justify-center gap-2">
-              {QUICK_AMOUNTS.map((value) => (
-                <Pressable
-                  key={value}
-                  onPress={() => handleQuickAmount(value)}
-                  className="bg-background rounded-full px-5 py-2 active:opacity-70">
-                  <Text className="text-sm font-medium text-white">Rs {value}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </MotiView>
-
-          {/* Title Input */}
-          <MotiView
-            from={{ opacity: 0, translateY: 15 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 200, delay: 50 }}
-            className="rounded-4xl bg-card mx-4 mt-5 p-5">
-            <Text className="text-muted mb-2 text-base">Description</Text>
-            <TextInput
-              value={title}
-              onChangeText={setTitle}
-              placeholder="What did you spend on?"
-              placeholderTextColor="#9A999E"
-              className="text-lg text-white"
-            />
-          </MotiView>
-
-          {/* Category Selection */}
-          <MotiView
-            from={{ opacity: 0, translateY: 15 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 200, delay: 100 }}
-            className="rounded-4xl bg-card mx-4 mt-4 p-5">
-            <Text className="text-muted mb-4 text-base">Category</Text>
-            <View className="flex-row flex-wrap">
-              {categories.map(([key, info]) => (
-                <Pressable
-                  key={key}
-                  onPress={() => setCategory(key)}
-                  className="w-1/4 items-center p-2">
-                  <MotiView
-                    animate={{
-                      scale: category === key ? 1.05 : 1,
-                      backgroundColor: category === key ? `${info.color}40` : '#000000',
-                    }}
-                    transition={{ type: 'timing', duration: 150 }}
-                    className="mb-2 h-12 w-12 items-center justify-center rounded-2xl">
-                    <Text className="text-xl">{info.icon}</Text>
-                  </MotiView>
-                  <Text
-                    className={`text-center text-xs ${
-                      category === key ? 'font-semibold text-white' : 'text-muted'
-                    }`}
-                    numberOfLines={1}>
-                    {info.label.split(' ')[0]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </MotiView>
-
-          {/* Note Input */}
-          <MotiView
-            from={{ opacity: 0, translateY: 15 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: 'timing', duration: 200, delay: 150 }}
-            className="rounded-4xl bg-card mx-4 mb-6 mt-4 p-5">
-            <Text className="text-muted mb-2 text-base">Note (optional)</Text>
-            <TextInput
-              value={note}
-              onChangeText={setNote}
-              placeholder="Add a note..."
-              placeholderTextColor="#9A999E"
-              multiline
-              numberOfLines={3}
-              className="text-lg text-white"
-              style={{ minHeight: 60, textAlignVertical: 'top' }}
-            />
-          </MotiView>
-        </ScrollView>
-
-        {/* Bottom Action Button */}
-        <MotiView
-          from={{ opacity: 0, translateY: 20 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'timing', duration: 200, delay: 200 }}
-          className="bg-card px-5 pb-10 pt-4">
-          <AnimatedPressable
-            onPress={handleSubmit}
-            onPressIn={() => {
-              buttonScale.value = withTiming(0.97, { duration: 100 });
-            }}
-            onPressOut={() => {
-              buttonScale.value = withTiming(1, { duration: 100 });
-            }}
-            style={buttonAnimatedStyle}
-            className={`items-center rounded-2xl py-4 ${
-              title.trim() && amount && parseFloat(amount) > 0 ? 'bg-income' : 'bg-background'
-            }`}>
-            <Text
-              className={`text-lg font-bold ${
-                title.trim() && amount && parseFloat(amount) > 0 ? 'text-white' : 'text-muted'
-              }`}>
-              Add Expense
-            </Text>
-          </AnimatedPressable>
-        </MotiView>
-      </KeyboardAvoidingView>
+      )}
     </Modal>
   );
 };

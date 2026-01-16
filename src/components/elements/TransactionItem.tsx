@@ -33,10 +33,10 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
         onLongPress={onLongPress}
         className="flex-row items-center py-2 active:opacity-70">
         <View className={`h-10 w-10 rounded-full ${isIncome ? 'bg-income' : 'bg-expense'}`} />
-        <Text className="ml-4 flex-1 text-lg text-white" numberOfLines={1}>
+        <Text className="font-sms-medium ml-4 flex-1 text-lg text-white" numberOfLines={1}>
           {expense.title}
         </Text>
-        <Text className="text-lg text-white">{formatCurrency(expense.amount)}</Text>
+        <Text className="font-sms-bold text-lg text-white">{formatCurrency(expense.amount)}</Text>
       </Pressable>
     </MotiView>
   );

@@ -14,6 +14,11 @@ module.exports = {
         expense: '#BA274A',
         accent: '#0381FE',
       },
+      fontFamily: {
+        'sms-regular': ['SamsungSharpSans-Regular'],
+        'sms-medium': ['SamsungSharpSans-Medium'],
+        'sms-bold': ['SamsungSharpSans-Bold'],
+      },
       borderRadius: {
         '3xl': '24px',
         '4xl': '30px',

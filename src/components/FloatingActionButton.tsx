@@ -46,7 +46,7 @@ export const FloatingActionButton: React.FC<FloatingActionButtonProps> = ({ onPr
           onPressOut={handlePressOut}
           className="h-16 w-16 items-center justify-center rounded-full bg-blue-500"
           style={[animatedStyle, styles.fab]}>
-          <Text className="text-3xl font-light text-white">+</Text>
+          <Text className="font-sms-regular text-3xl text-white">+</Text>
         </AnimatedPressable>
       </MotiView>
     </View>

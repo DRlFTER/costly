@@ -10,21 +10,21 @@ const formatCurrency = (amount: number): string => {
   return `Rs ${amount.toLocaleString()}`;
 };
 
-export const TotalList: React.FC<TotalListProps> = ({ income, expense }) => {
-  const items = [
-    { color: 'bg-income', name: 'Income', value: income },
-    { color: 'bg-expense', name: 'Expenses', value: expense },
-  ];
+const Row = ({ label, amount, dotColor }: { label: string; amount: number; dotColor: string }) => (
+  <View className="flex-row items-center justify-between py-1">
+    <View className="flex-row items-center gap-3">
+      <View className={`h-3 w-3 rounded-full ${dotColor}`} />
+      <Text className="font-sms-medium text-base text-white">{label}</Text>
+    </View>
+    <Text className="font-sms-medium text-base text-white">{formatCurrency(amount)}</Text>
+  </View>
+);
 
+export const TotalList: React.FC<TotalListProps> = ({ income, expense }) => {
   return (
-    <View className="mt-4 w-full gap-3">
-      {items.map((item, index) => (
-        <View key={index} className="flex-row items-center">
-          <View className={`h-3 w-3 rounded-full ${item.color}`} />
-          <Text className="ml-4 text-lg text-white">{item.name}</Text>
-          <Text className="ml-auto text-lg text-white">{formatCurrency(item.value)}</Text>
-        </View>
-      ))}
+    <View className="gap-2">
+      <Row label="Income" amount={income} dotColor="bg-income" />
+      <Row label="Expenses" amount={expense} dotColor="bg-expense" />
     </View>
   );
 };

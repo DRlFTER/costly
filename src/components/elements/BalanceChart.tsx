@@ -1,6 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { MotiView } from 'moti';
 
 interface BalanceChartProps {
   income: number;
@@ -8,16 +7,14 @@ interface BalanceChartProps {
 }
 
 export const BalanceChart: React.FC<BalanceChartProps> = ({ income, expense }) => {
-  const expensePercentage = income > 0 ? Math.min(100, (expense / income) * 100) : 0;
+  // If income is 0, avoid division by zero
+  const safeIncome = income > 0 ? income : 1;
+  const expensePercentage = Math.min((expense / safeIncome) * 100, 100);
 
   return (
-    <View className="bg-income mt-4 h-10 w-full overflow-hidden rounded-full">
-      <MotiView
-        from={{ width: '0%' }}
-        animate={{ width: `${expensePercentage}%` }}
-        transition={{ type: 'timing', duration: 600 }}
-        className="bg-expense h-full"
-      />
+    <View className="my-6 h-6 w-full flex-row overflow-hidden rounded-full bg-income">
+      <View className="h-full bg-expense" style={{ width: `${expensePercentage}%` }} />
+      {/* The rest is bg-income (teal) for Balance */}
     </View>
   );
 };

@@ -37,13 +37,13 @@ export const ExpenseSummary: React.FC<ExpenseSummaryProps> = ({ summary }) => {
       }}>
       {/* Main Amount Display */}
       <View className="items-center px-6 pb-4 pt-8">
-        <Text className="mb-1 text-sm font-medium text-blue-100">Total Spent</Text>
+        <Text className="font-sms-medium mb-1 text-sm text-blue-100">Total Spent</Text>
         <MotiView
           key={selectedValue}
           from={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', damping: 15 }}>
-          <Text className="text-4xl font-bold text-white">{formatCurrency(selectedValue)}</Text>
+          <Text className="font-sms-bold text-4xl text-white">{formatCurrency(selectedValue)}</Text>
         </MotiView>
       </View>
 
